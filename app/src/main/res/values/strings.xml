@@ -2,12 +2,12 @@
 <resources>
     <string name="app_name">ADB工具箱</string>
     <string name="disclaimer_title">免责声明</string>
-    <string name="disclaimer_body">本工具仅为无线 ADB 执行命令，工具会自动尝试临时提权，不附带任何 recovery 镜像，镜像由使用者自行选择。\n\n本工具仅供个人技术研究交流使用，临时提权存在不稳定、中途权限丢失风险，镜像适配、设备兼容性无法保证。所有刷写操作存在变砖风险，操作产生的一切后果由使用者自行承担，开发者不承担任何责任。\n\n点击同意即代表认可本声明。</string>
+    <string name="disclaimer_body">本工具仅为无线 ADB 执行命令，工具会自动尝试临时提权，不附带任何分区镜像（recovery/boot），镜像由使用者自行选择。\n\n本工具仅供个人技术研究交流使用，临时提权存在不稳定、中途权限丢失风险，镜像适配、设备兼容性无法保证。所有刷写操作存在变砖风险，操作产生的一切后果由使用者自行承担，开发者不承担任何责任。\n\n点击同意即代表认可本声明。</string>
     <string name="disagree">退出</string>
     <string name="agree">同意并继续</string>
     <string name="agree_countdown">同意并继续（%d）</string>
     <string name="about">关于</string>
     <string name="about_title">关于 ADB工具箱</string>
-    <string name="about_desc">本工具仅为无线 ADB 执行命令，自动尝试临时提权，不附带任何 recovery 镜像，镜像由使用者自行选择。</string>
-    <string name="about_open_source">【开源声明】\n本应用自研代码为自由软件，依据 GNU General Public License v3.0（GPL-3.0）发布，可在遵守 GPL-3.0 条款的前提下使用、修改与再分发。\n本程序按“原样”提供，不提供任何明示或默示担保。\n底层 ADB 协议组件 AdbLib 由原作者 Cameron Gutman 以 BSD-3-Clause 协议提供。\n本工具不附带 recovery 镜像，镜像由使用者自行选择。</string>
+    <string name="about_desc">本工具仅为无线 ADB 执行命令，自动尝试临时提权，不附带任何分区镜像（recovery/boot），镜像由使用者自行选择。</string>
+    <string name="about_open_source">【开源声明】\n本应用自研代码为自由软件，依据 GNU General Public License v3.0（GPL-3.0）发布，可在遵守 GPL-3.0 条款的前提下使用、修改与再分发。\n本程序按“原样”提供，不提供任何明示或默示担保。\n底层 ADB 协议组件 AdbLib 由原作者 Cameron Gutman 以 BSD-3-Clause 协议提供。\n本工具不附带分区镜像，镜像由使用者自行选择。</string>
 </resources>

@@ -16,10 +16,12 @@ import android.os.Looper
 import android.provider.OpenableColumns
 import android.widget.Button
 import android.widget.EditText
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import com.adb.flash.flash.FlashCallback
 import com.adb.flash.flash.FlashEngine
+import com.adb.flash.flash.FlashTarget
 import java.io.File
 
 class MainActivity : Activity() {
@@ -27,6 +29,8 @@ class MainActivity : Activity() {
     private lateinit var etHost: EditText
     private lateinit var etPort: EditText
     private lateinit var tvImage: TextView
+    private lateinit var tvImageLabel: TextView
+    private lateinit var rgTarget: RadioGroup
     private lateinit var tvStage: TextView
     private lateinit var tvLog: TextView
     private lateinit var btnStart: Button
@@ -60,12 +64,16 @@ class MainActivity : Activity() {
         etHost = findViewById(R.id.etHost)
         etPort = findViewById(R.id.etPort)
         tvImage = findViewById(R.id.tvImage)
+        tvImageLabel = findViewById(R.id.tvImageLabel)
+        rgTarget = findViewById(R.id.rgTarget)
         tvStage = findViewById(R.id.tvStage)
         tvLog = findViewById(R.id.tvLog)
         btnStart = findViewById(R.id.btnStart)
         btnCancel = findViewById(R.id.btnCancel)
         btnTest = findViewById(R.id.btnTest)
         btnDisconnect = findViewById(R.id.btnDisconnect)
+
+        rgTarget.setOnCheckedChangeListener { _, _ -> updateImageLabel() }
 
         findViewById<Button>(R.id.btnPick).setOnClickListener { pickImage() }
         btnStart.setOnClickListener { startFlash() }
@@ -217,10 +225,18 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun currentTarget(): FlashTarget =
+        if (rgTarget.checkedRadioButtonId == R.id.rbBoot) FlashTarget.BOOT else FlashTarget.RECOVERY
+
+    private fun updateImageLabel() {
+        tvImageLabel.text = if (currentTarget() == FlashTarget.BOOT) "Boot 镜像（.img）" else "Recovery 镜像（.img）"
+    }
+
     private fun startFlash() {
         val file = imageFile
+        val target = currentTarget()
         if (file == null || !file.exists()) {
-            Toast.makeText(this, "请先选择 recovery 镜像（.img）", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "请先选择 ${target.displayName} 镜像（.img）", Toast.LENGTH_LONG).show()
             return
         }
         val host = etHost.text.toString().trim()
@@ -229,10 +245,10 @@ class MainActivity : Activity() {
             return
         }
         val port = etPort.text.toString().trim().toIntOrNull() ?: 5555
-        beginFlash(file, host, port)
+        beginFlash(file, host, port, target)
     }
 
-    private fun beginFlash(file: File, host: String, port: Int) {
+    private fun beginFlash(file: File, host: String, port: Int, target: FlashTarget) {
         logBuilder.setLength(0)
         tvLog.text = ""
         btnStart.isEnabled = false
@@ -243,6 +259,7 @@ class MainActivity : Activity() {
             host = host,
             port = port,
             imageFile = file,
+            target = target,
             cb = object : FlashCallback {
                 override fun log(line: String) = appendLog(line)
                 override fun stage(name: String) = runOnUiThread { tvStage.text = "阶段：$name" }

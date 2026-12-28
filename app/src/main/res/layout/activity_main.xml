@@ -21,7 +21,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="手机与车机同一 WiFi，通过无线 ADB 自动刷写 recovery"
+            android:text="手机与车机同一 WiFi，通过无线 ADB 自动刷写 Recovery / Boot 分区"
             android:textSize="13sp"
             android:paddingBottom="12dp" />
 
@@ -82,7 +82,32 @@
 
         </LinearLayout>
 
+        <RadioGroup
+            android:id="@+id/rgTarget"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingBottom="10dp">
+
+            <RadioButton
+                android:id="@+id/rbRecovery"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:checked="true"
+                android:text="刷 Recovery" />
+
+            <RadioButton
+                android:id="@+id/rbBoot"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="刷 Boot" />
+        </RadioGroup>
+
         <TextView
+            android:id="@+id/tvImageLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Recovery 镜像（.img）"
@@ -162,7 +187,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="提示：非 root 状态不会写入分区；刷写前请确认已备份原厂 recovery。"
+            android:text="提示：非 root 状态不会写入分区；刷写前请确认已备份原厂对应分区镜像。"
             android:textSize="12sp"
             android:paddingTop="10dp" />
 

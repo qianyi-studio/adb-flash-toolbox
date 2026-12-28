@@ -22,8 +22,21 @@ interface FlashCallback {
 private enum class RootState { SUCCESS, FAILURE, UNAVAILABLE }
 
 /**
+ * 可刷写的分区目标。
+ * 写入一律走直连节点（by-name 软链接在 toybox 下会让 dd 卡住，仅用于写前核对映射）。
+ */
+enum class FlashTarget(
+    val displayName: String,
+    val node: String,
+    val byName: String
+) {
+    RECOVERY("recovery", "/dev/block/mmcblk0p8", "recovery"),
+    BOOT("boot", "/dev/block/mmcblk0p7", "boot");
+}
+
+/**
  * 刷机流程：连接 -> 请求 adb root -> 重连校验 uid -> 选镜像 -> 本地 MD5 ->
- * 推送 -> 车机端 MD5 比对 -> dd 写 recovery -> 回读前镜像块比对。
+ * 推送 -> 车机端 MD5 比对 -> dd 写目标分区 -> 回读前镜像块比对。
  *
  * 提权仅走 adbd 重启为 root 路线。
  */
@@ -32,7 +45,7 @@ class FlashEngine(
     private val host: String,
     private val port: Int = 5555,
     private val imageFile: File,
-    private val recoveryNode: String = "/dev/block/mmcblk0p8",
+    private val target: FlashTarget = FlashTarget.RECOVERY,
     private val cb: FlashCallback
 ) {
 
@@ -159,6 +172,23 @@ class FlashEngine(
     /** 以 root 身份执行单条命令。 */
     private fun execRoot(client: AdbClient, cmd: String): ShellResult = client.shell(cmd)
 
+    /**
+     * 写入前核对目标分区直连节点存在，并打印 by-name 映射供人工核对；
+     * 直连节点缺失则中止，不进入推送与写分区。
+     */
+    private fun verifyTargetNode(client: AdbClient): Boolean {
+        val byNameDir = "/dev/block/platform/mtk-msdc.0/by-name"
+        val map = execRoot(client, "ls -l $byNameDir/${target.byName} 2>/dev/null").output.trim()
+        if (map.isNotBlank()) cb.log("分区映射：$map")
+        val node = execRoot(client, "ls -l ${target.node} 2>/dev/null").output.trim()
+        if (node.isBlank()) {
+            cb.log("未找到直连节点 ${target.node}，已中止（未写分区）。")
+            return false
+        }
+        cb.log("目标分区：${target.displayName} → ${target.node}")
+        return true
+    }
+
     /** 推送前预检：确认远端目录可写、打剩余空间、清掉上次半截残留。命令不可用则静默跳过。 */
     private fun precheckRemote(client: AdbClient) {
         try {
@@ -246,6 +276,13 @@ class FlashEngine(
             }
             cb.log("root 校验通过（adbd root）")
 
+            cb.stage("校验目标分区")
+            val rootClient = client
+            if (rootClient == null || !verifyTargetNode(rootClient)) {
+                cb.done(false, "未找到 ${target.displayName} 分区节点，已中止（未写分区）。")
+                return
+            }
+
             cb.stage("校验镜像")
             val localMd5 = md5Of(imageFile)
             cb.log("本地镜像：${imageFile.name}，${imageFile.length()} 字节")
@@ -270,9 +307,8 @@ class FlashEngine(
             }
             cb.log("MD5 一致，允许写入")
 
-            cb.stage("写入 recovery 分区")
-            cb.log("目标分区：$recoveryNode")
-            val dd = execRoot(active, "dd if=$REMOTE_IMG of=$recoveryNode bs=4096")
+            cb.stage("写入 ${target.displayName} 分区")
+            val dd = execRoot(active, "dd if=$REMOTE_IMG of=${target.node} bs=4096")
             cb.log("dd 输出：${dd.output.trim()}")
             if (dd.exitCode != 0) {
                 cb.done(false, "dd 写入失败（exit=${dd.exitCode}）。"); return
@@ -283,14 +319,14 @@ class FlashEngine(
             val blocks = (size + 4095) / 4096
             cb.log("回读分区前 ${blocks} 块（$size 字节）…")
             val readBack = "$REMOTE_DIR/flash_readback.img"
-            execRoot(active, "dd if=$recoveryNode of=$readBack bs=4096 count=$blocks")
+            execRoot(active, "dd if=${target.node} of=$readBack bs=4096 count=$blocks")
             val readBackMd5 = remoteMd5(active, readBack)
             cb.log("回读 MD5：$readBackMd5")
             if (!readBackMd5.equals(localMd5, ignoreCase = true)) {
                 cb.done(false, "回读校验不一致：$localMd5 / $readBackMd5。写入可能不完整，请谨慎重启。"); return
             }
-            cb.log("回读校验通过，recovery 刷写完成。")
-            cb.done(true, "刷机成功：recovery 已写入并通过回读校验。")
+            cb.log("回读校验通过，${target.displayName} 刷写完成。")
+            cb.done(true, "刷机成功：${target.displayName} 已写入并通过回读校验。")
         } catch (e: Exception) {
             cb.done(false, "流程异常：${e.message}")
         } finally {
