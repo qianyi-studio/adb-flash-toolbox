@@ -1,0 +1,11 @@
+// 云端构建环境：buildscript classpath 直接引入 AGP 与 Kotlin 插件，绕开插件 marker 仓库解析。
+buildscript {
+    repositories {
+        maven { url 'https://dl.google.com/dl/android/maven2' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.9.1'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.20'
+    }
+}

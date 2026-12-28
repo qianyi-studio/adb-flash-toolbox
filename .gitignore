@@ -1,0 +1,20 @@
+# 编译产物
+build/
+app/build/
+dist/
+.gradle/
+gradle/wrapper/gradle-wrapper.jar
+
+# 本地配置与密钥（不入库）
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# 提权利用程序二进制（开源版本不随附）
+app/src/main/assets/native/
+
+# 临时文件
+*.apk
+*.ap_
+*.aab

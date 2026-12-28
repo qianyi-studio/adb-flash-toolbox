@@ -1,0 +1,20 @@
+ADB工具箱 — 第三方组件署名与许可声明
+========================================
+
+本应用包含基于开源许可协议的第三方组件，按对应协议履行署名与许可保留义务。
+自研代码与下列第三方组件相互独立，未抽取其任何成品二进制、资源、图标或文案。
+
+1) AdbLib  (Cameron Gutman / cgutman)
+   - 仓库: https://github.com/cgutman/AdbLib
+   - 协议: BSD-3-Clause
+   - 用途: ADB 网络协议客户端（连接握手、RSA 鉴权、shell、sync 推送/回读、root 流程）
+   - 来源: 官方开源源码，包名 com.cgutman.adblib，未对其类名/逻辑做反编译搬运；
+     上层连接、shell、sync 封装为本应用自研。
+   - 许可证全文: LICENSE-AdbLib-BSD-3-Clause.txt
+
+2) 运行时基础库（Apache-2.0，版权归各自原作者所有）
+   - androidx.core:core:1.13.1
+   - org.jetbrains.kotlin:kotlin-stdlib:1.9.20
+   - org.jetbrains:annotations:13.0
+
+BSD-3-Clause 与 Apache-2.0 按 “原样、无担保” 提供，不提供任何明示或暗示保证。

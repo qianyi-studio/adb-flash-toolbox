@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ADB工具箱</string>
+    <string name="disclaimer_title">免责声明</string>
+    <string name="disclaimer_body">本工具仅为无线 ADB 执行命令，工具会自动尝试临时提权，不附带任何 recovery 镜像，镜像由使用者自行选择。\n\n本工具仅供个人技术研究交流使用，临时提权存在不稳定、中途权限丢失风险，镜像适配、设备兼容性无法保证。所有刷写操作存在变砖风险，操作产生的一切后果由使用者自行承担，开发者不承担任何责任。\n\n点击同意即代表认可本声明。</string>
+    <string name="disagree">退出</string>
+    <string name="agree">同意并继续</string>
+    <string name="agree_countdown">同意并继续（%d）</string>
+    <string name="about">关于</string>
+    <string name="about_title">关于 ADB工具箱</string>
+    <string name="about_desc">本工具仅为无线 ADB 执行命令，自动尝试临时提权，不附带任何 recovery 镜像，镜像由使用者自行选择。</string>
+    <string name="about_open_source">【开源声明】\n本应用基于 AdbLib（原作者 Cameron Gutman，BSD-3-Clause）二次定制开发，AdbLib 许可证随附。\n自研代码以 GNU GPL-3.0 协议开源发布。\n本工具不附带 recovery 镜像，镜像由使用者自行选择。</string>
+</resources>
