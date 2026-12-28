@@ -140,6 +140,24 @@ class FlashEngine(
         return null
     }
 
+    /** 推送后探活当前连接；半断/异常则重建。返回可用连接，失败为 null。 */
+    private fun ensureAlive(client: AdbClient?): AdbClient? {
+        if (client != null) {
+            try {
+                val out = client.shell("echo alive").output.trim()
+                if (out.contains("alive")) {
+                    try { cb.log("校验前身份：${client.shell("id").output.trim()}") } catch (_: Throwable) {}
+                    return client
+                }
+                cb.log("校验前探活无响应，准备重建连接…")
+            } catch (e: Exception) {
+                cb.log("校验前连接异常：${e.message ?: e.javaClass.simpleName}，准备重建…")
+            }
+        }
+        try { client?.close() } catch (_: Throwable) {}
+        return createWithRetry()
+    }
+
     /** 提权：请求 adb root，重连校验 uid=0；未取得则不做任何写操作。 */
     private fun obtainRoot(clientIn: AdbClient): Pair<Boolean, AdbClient?> {
         cb.log("先尝试 adb root …")
@@ -294,7 +312,12 @@ class FlashEngine(
                 cb.done(false, "镜像推送多次中断，已中止（未写分区）。"); return
             }
             client = pushed
-            val active = pushed
+            val alive = ensureAlive(pushed)
+            if (alive == null) {
+                cb.done(false, "推送后连接断开且重建失败，已中止（未写分区）。"); return
+            }
+            client = alive
+            val active = alive
 
             cb.stage("核对远端镜像")
             val localSize = imageFile.length()
