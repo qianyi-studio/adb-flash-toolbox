@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
+import android.text.method.ScrollingMovementMethod
 import android.widget.Button
 import android.widget.EditText
 import android.widget.RadioGroup
@@ -68,6 +69,11 @@ class MainActivity : Activity() {
         rgTarget = findViewById(R.id.rgTarget)
         tvStage = findViewById(R.id.tvStage)
         tvLog = findViewById(R.id.tvLog)
+        tvLog.movementMethod = ScrollingMovementMethod()
+        tvLog.setOnTouchListener { v, _ ->
+            v.parent?.requestDisallowInterceptTouchEvent(true)
+            false
+        }
         btnStart = findViewById(R.id.btnStart)
         btnCancel = findViewById(R.id.btnCancel)
         btnTest = findViewById(R.id.btnTest)
@@ -277,7 +283,10 @@ class MainActivity : Activity() {
 
     private fun appendLog(line: String) {
         logBuilder.append(line).append('\n')
-        runOnUiThread { tvLog.text = logBuilder.toString() }
+        runOnUiThread {
+            tvLog.text = logBuilder.toString()
+            tvLog.post { tvLog.scrollTo(0, tvLog.layout?.height ?: 0) }
+        }
     }
 
     override fun onDestroy() {

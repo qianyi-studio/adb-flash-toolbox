@@ -170,19 +170,18 @@
             android:textStyle="bold"
             android:paddingBottom="6dp" />
 
-        <ScrollView
+        <TextView
+            android:id="@+id/tvLog"
             android:layout_width="match_parent"
             android:layout_height="280dp"
             android:background="#F2F2F2"
-            android:padding="8dp">
-
-            <TextView
-                android:id="@+id/tvLog"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="12sp"
-                android:typeface="monospace" />
-        </ScrollView>
+            android:padding="8dp"
+            android:textSize="12sp"
+            android:typeface="monospace"
+            android:gravity="top|start"
+            android:scrollbars="vertical"
+            android:fadeScrollbars="false"
+            android:scrollbarStyle="insideInset" />
 
         <TextView
             android:layout_width="wrap_content"
