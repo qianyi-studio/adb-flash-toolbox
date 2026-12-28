@@ -296,11 +296,22 @@ class FlashEngine(
             client = pushed
             val active = pushed
 
+            cb.stage("核对远端镜像")
+            val localSize = imageFile.length()
+            val remoteSize = remoteFileSize(active, REMOTE_IMG)
+            cb.log("大小比对：本地 $localSize / 车机 $remoteSize 字节")
+            if (remoteSize < 0) {
+                cb.done(false, "车机端未找到推送的镜像文件，已中止（未写分区）。"); return
+            }
+            if (remoteSize != localSize) {
+                cb.done(false, "镜像大小不符：本地 $localSize / 车机 $remoteSize，推送不完整，已中止（未写分区）。"); return
+            }
+
             cb.stage("车机端 MD5 比对")
             val remoteMd5 = remoteMd5(active, REMOTE_IMG)
             cb.log("车机 MD5：$remoteMd5")
             if (remoteMd5.isBlank()) {
-                cb.done(false, "车机端读取不到 MD5，已中止（未写分区）。"); return
+                cb.done(false, "车机端读取不到 MD5（大小已一致），已中止（未写分区）。"); return
             }
             if (!remoteMd5.equals(localMd5, ignoreCase = true)) {
                 cb.done(false, "MD5 不一致：本地 $localMd5 / 车机 $remoteMd5，已中止（未写分区）。"); return
@@ -334,12 +345,30 @@ class FlashEngine(
         }
     }
 
-    /** 读取车机端文件 MD5，兼容 `md5 <file>`（hex 串在前）。 */
+    /**
+     * 读取车机端文件字节数。解析 `ls -l` 输出中的大小列；文件不存在或读不到返回 -1。
+     */
+    private fun remoteFileSize(client: AdbClient, path: String): Long {
+        val out = execRoot(client, "ls -l $path 2>/dev/null").output.trim()
+        cb.log("远端文件：$out")
+        if (out.isBlank() || out.contains("No such") || out.contains("cannot access")) return -1
+        // ls -l 字段：权限 链接 属主 属组 大小 日期 时间 名称；数字列依次为链接数、大小。
+        val numbers = out.split(Regex("\\s+")).filter { it.matches(Regex("\\d+")) }
+        val sizeToken = if (numbers.size >= 2) numbers[1] else numbers.firstOrNull()
+        return sizeToken?.toLongOrNull() ?: -1
+    }
+
+    /**
+     * 读取车机端文件 MD5。依次尝试 `md5`、`md5sum`，提取 32 位 hex；原始输出记入日志便于定位。
+     */
     private fun remoteMd5(client: AdbClient, path: String): String {
-        val r = execRoot(client, "md5 $path")
-        val out = r.output.trim()
-        val m = Regex("[0-9a-fA-F]{32}").find(out)
-        return m?.value ?: ""
+        for (cmd in listOf("md5", "md5sum")) {
+            val out = execRoot(client, "$cmd $path").output.trim()
+            if (out.isNotBlank()) cb.log("$cmd 原始输出：${out.take(200)}")
+            val m = Regex("[0-9a-fA-F]{32}").find(out)
+            if (m != null) return m.value
+        }
+        return ""
     }
 
     private fun md5Of(file: File): String {
