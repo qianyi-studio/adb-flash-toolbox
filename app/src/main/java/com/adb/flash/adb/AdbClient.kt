@@ -1,8 +1,7 @@
 /*
  * ADB工具箱 - ADB 连接薄包装层
  * 自研业务封装，以 GNU GPL-3.0 协议开源发布；底层 ADB 协议来自
- * cgutman/AdbLib（BSD-3-Clause），版权与许可见
- * assets/licenses/LICENSE-AdbLib-BSD-3-Clause.txt。
+ * cgutman/AdbLib（BSD-3-Clause，原作者 Cameron Gutman）。
  *
  * 封装：TCP 握手、RSA 密钥持久化、shell 命令、root 请求、sync 推送。
  */

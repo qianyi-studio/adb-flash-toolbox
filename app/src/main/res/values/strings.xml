@@ -9,5 +9,5 @@
     <string name="about">关于</string>
     <string name="about_title">关于 ADB工具箱</string>
     <string name="about_desc">本工具仅为无线 ADB 执行命令，自动尝试临时提权，不附带任何 recovery 镜像，镜像由使用者自行选择。</string>
-    <string name="about_open_source">【开源声明】\n本应用基于 AdbLib（原作者 Cameron Gutman，BSD-3-Clause）二次定制开发，AdbLib 许可证随附。\n自研代码以 GNU GPL-3.0 协议开源发布。\n本工具不附带 recovery 镜像，镜像由使用者自行选择。</string>
+    <string name="about_open_source">【开源声明】\n本应用自研代码为自由软件，依据 GNU General Public License v3.0（GPL-3.0）发布，可在遵守 GPL-3.0 条款的前提下使用、修改与再分发。\n本程序按“原样”提供，不提供任何明示或默示担保。\n底层 ADB 协议组件 AdbLib 由原作者 Cameron Gutman 以 BSD-3-Clause 协议提供。\n本工具不附带 recovery 镜像，镜像由使用者自行选择。</string>
 </resources>

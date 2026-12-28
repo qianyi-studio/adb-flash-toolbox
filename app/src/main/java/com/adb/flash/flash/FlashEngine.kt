@@ -1,8 +1,7 @@
 /*
  * ADB工具箱 - 刷机流程引擎
  * 自研代码，以 GNU GPL-3.0 协议开源发布；底层 ADB 协议来自
- * cgutman/AdbLib（BSD-3-Clause），版权与许可见
- * assets/licenses/LICENSE-AdbLib-BSD-3-Clause.txt。
+ * cgutman/AdbLib（BSD-3-Clause，原作者 Cameron Gutman）。
  */
 package com.adb.flash.flash
 

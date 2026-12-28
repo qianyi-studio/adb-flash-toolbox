@@ -10,7 +10,6 @@ ADB工具箱 — 第三方组件署名与许可声明
    - 用途: ADB 网络协议客户端（连接握手、RSA 鉴权、shell、sync 推送/回读、root 流程）
    - 来源: 官方开源源码，包名 com.cgutman.adblib，未对其类名/逻辑做反编译搬运；
      上层连接、shell、sync 封装为本应用自研。
-   - 许可证全文: LICENSE-AdbLib-BSD-3-Clause.txt
 
 2) 运行时基础库（Apache-2.0，版权归各自原作者所有）
    - androidx.core:core:1.13.1
